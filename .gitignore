@@ -1,0 +1,8 @@
+# Godot cache and import data
+.godot/
+
+# Exported builds
+/build/
+
+# The ARC manuals stay local (binary PDFs, not reviewed in git)
+docs/*.pdf

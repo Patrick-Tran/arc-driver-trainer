@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ChassisProfile" format=3]
+
+[ext_resource type="Script" path="res://src/robot/chassis_profile.gd" id="1_chassis"]
+
+[resource]
+script = ExtResource("1_chassis")
+display_name = "Omni / X-drive"
+kind = 1
+notes = "Same speed in every direction and quick, but the free rollers give little side grip: it drifts in turns and gets pushed easily."
+max_speed_forward = 3.3
+max_speed_lateral = 3.3
+max_yaw_rate = 7.0
+spin_yaw_rate = 10.0
+grip_forward = 0.6
+grip_lateral = 0.6
+grip_yaw = 0.55
+passive_lateral_grip = 0.0
+rolling_resistance = 0.035
+velocity_gain = 7.0
+yaw_rate_gain = 25.0
+module_steer_rate = 0.0
+efficiency = 0.8
+lateral_power_factor = 1.0
+yaw_power_factor = 1.0
+copper_loss = 0.003
+idle_power = 8.0
+wheel_radius = 0.076
+wheel_inset = 0.2

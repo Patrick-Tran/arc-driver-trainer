@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ChassisProfile" format=3]
+
+[ext_resource type="Script" path="res://src/robot/chassis_profile.gd" id="1_chassis"]
+
+[resource]
+script = ExtResource("1_chassis")
+display_name = "Mecanum"
+kind = 0
+notes = "Strafes at about 80% of forward speed. Rollers make sideways driving cost more power and grip less."
+max_speed_forward = 3.0
+max_speed_lateral = 2.4
+max_yaw_rate = 6.0
+spin_yaw_rate = 9.0
+grip_forward = 0.75
+grip_lateral = 0.55
+grip_yaw = 0.6
+passive_lateral_grip = 0.0
+rolling_resistance = 0.05
+velocity_gain = 8.0
+yaw_rate_gain = 25.0
+module_steer_rate = 0.0
+efficiency = 0.75
+lateral_power_factor = 1.4
+yaw_power_factor = 1.2
+copper_loss = 0.0035
+idle_power = 8.0
+wheel_radius = 0.076
+wheel_inset = 0.2

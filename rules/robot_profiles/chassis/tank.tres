@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ChassisProfile" format=3]
+
+[ext_resource type="Script" path="res://src/robot/chassis_profile.gd" id="1_chassis"]
+
+[resource]
+script = ExtResource("1_chassis")
+display_name = "Tank"
+kind = 3
+notes = "Cannot strafe. Very high side grip; turns on the spot, and turning costs extra power (skid)."
+max_speed_forward = 3.0
+max_speed_lateral = 0.0
+max_yaw_rate = 5.0
+spin_yaw_rate = 6.0
+grip_forward = 0.9
+grip_lateral = 0.0
+grip_yaw = 0.5
+passive_lateral_grip = 0.9
+rolling_resistance = 0.03
+velocity_gain = 9.0
+yaw_rate_gain = 25.0
+module_steer_rate = 0.0
+efficiency = 0.85
+lateral_power_factor = 1.0
+yaw_power_factor = 2.5
+copper_loss = 0.003
+idle_power = 6.0
+wheel_radius = 0.07
+wheel_inset = 0.2

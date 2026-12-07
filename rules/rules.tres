@@ -1,0 +1,164 @@
+[gd_resource type="Resource" script_class="RulesConfig" format=3]
+
+[ext_resource type="Script" path="res://rules/rules_config.gd" id="1_rules"]
+[ext_resource type="Script" path="res://rules/robot_rules.gd" id="2_robot"]
+
+[sub_resource type="Resource" id="Resource_infantry"]
+script = ExtResource("2_robot")
+display_name = "Infantry"
+max_hp = 200
+chassis_power_limit_w = 120.0
+barrel_heat_limit = 80.0
+barrel_cooling_per_s = 12.0
+projectile_speed_limit_mps = 25.0
+projectile_allowance = 200
+max_mass_kg = 28.0
+storage_size_mm = Vector3(600, 600, 600)
+expansion_size_mm = Vector3(800, 800, 800)
+armor_module_count = 4
+armor_normal_from_up_deg = 75.0
+armor_lower_edge_max_mm = 400.0
+armor_lower_edge_spread_max_mm = 100.0
+armor_center_offset_max_mm = 50.0
+sources = {
+"armor_center_offset_max_mm": "Specs 3.6.1.1 S107",
+"armor_lower_edge_max_mm": "Specs 3.6.1.3 S111",
+"armor_lower_edge_spread_max_mm": "Specs 3.6.1.3 S110",
+"armor_module_count": "Specs 3.2 Table 3-3; 3.6.1.1 S106 (one per +X, -X, +Y, -Y)",
+"armor_normal_from_up_deg": "Specs 3.6.1.1 S106 (plate normal 75 deg from the -Z axis, i.e. tilted 15 deg upward)",
+"barrel_cooling_per_s": "Events 4.1.1 Table 4-2",
+"barrel_heat_limit": "Events 4.1.1 Table 4-2",
+"chassis_power_limit_w": "Events 4.1.1 Table 4-2",
+"display_name": "Events 4.1.1",
+"expansion_size_mm": "Specs 2.4.3 Table 2-7",
+"max_hp": "Events 4.1.1 Table 4-2",
+"max_mass_kg": "Specs 2.4.3 Table 2-7 (including battery and Referee System)",
+"projectile_allowance": "Events 4.1.1 Table 4-2 (cannot be increased during the game)",
+"projectile_speed_limit_mps": "Events 4.1.1 Table 4-2",
+"storage_size_mm": "Specs 2.4.3 Table 2-7"
+}
+
+[sub_resource type="Resource" id="Resource_sentry"]
+script = ExtResource("2_robot")
+display_name = "Sentry"
+max_hp = 400
+chassis_power_limit_w = 120.0
+barrel_heat_limit = 260.0
+barrel_cooling_per_s = 30.0
+projectile_speed_limit_mps = 25.0
+projectile_allowance = 250
+max_mass_kg = 28.0
+storage_size_mm = Vector3(600, 600, 600)
+expansion_size_mm = Vector3(800, 800, 800)
+armor_module_count = 4
+armor_normal_from_up_deg = 75.0
+armor_lower_edge_max_mm = 400.0
+armor_lower_edge_spread_max_mm = 100.0
+armor_center_offset_max_mm = 50.0
+sources = {
+"armor_center_offset_max_mm": "Specs 3.6.1.1 S107",
+"armor_lower_edge_max_mm": "Specs 3.6.1.3 S111",
+"armor_lower_edge_spread_max_mm": "Specs 3.6.1.3 S110",
+"armor_module_count": "Specs 3.2 Table 3-3; 3.6.1.1 S106",
+"armor_normal_from_up_deg": "Specs 3.6.1.1 S106",
+"barrel_cooling_per_s": "Events 3.1.3 Table 3-4 (unchanged in the Sentry Tournament, 5.1.1)",
+"barrel_heat_limit": "Events 3.1.3 Table 3-4 (unchanged in the Sentry Tournament, 5.1.1)",
+"chassis_power_limit_w": "Events 5.1.1 Table 5-2 (Sentry Tournament value; 3v3 is 80 W)",
+"display_name": "Events 5.1.1",
+"expansion_size_mm": "Specs 2.4.4 Table 2-8",
+"max_hp": "Events 3.1.3 Table 3-4 (unchanged in the Sentry Tournament, 5.1.1)",
+"max_mass_kg": "Specs 2.4.4 Table 2-8",
+"projectile_allowance": "Events 5.1.1 Table 5-2 (Sentry Tournament value; 3v3 is 750)",
+"projectile_speed_limit_mps": "Events 3.1.3 Table 3-4",
+"storage_size_mm": "Specs 2.4.4 Table 2-8"
+}
+
+[resource]
+script = ExtResource("1_rules")
+manual_edition = "ARCC Season 2 Events Manual and Robot Building Specifications, v1.0, 1 Nov 2026"
+battle_duration_s = 120.0
+countdown_s = 5.0
+win_order = PackedStringArray("opponent_defeated", "more_remaining_hp", "did_not_take_first_damage", "more_shots_fired", "fired_first", "lower_weight", "draw")
+arena_size_mm = Vector2(5000, 5000)
+start_zone_size_mm = Vector2(1000, 1000)
+bunker_size_mm = Vector3(1000, 422, 170)
+bunker_a_ends_mm = PackedVector2Array(2000, 2050, 1400, 2850)
+bunker_b_ends_mm = PackedVector2Array(3600, 2150, 3000, 2950)
+dimension_tolerance = 0.1
+wall_height_mm = 600.0
+wall_thickness_mm = 100.0
+floor_friction = 0.9
+wall_friction = 0.4
+bumpy_tile_size_mm = 400.0
+bumpy_tile_thickness_mm = 2.5
+bumpy_bump_height_mm = 1.2
+limbo_central_clearance_mm = 420.0
+limbo_central_opening_mm = 600.0
+limbo_side_clearance_mm = 300.0
+limbo_side_opening_mm = 1000.0
+limbo_central_bar_section_mm = Vector2(88.9, 38.1)
+limbo_side_bar_section_mm = Vector2(140, 38.1)
+projectile_diameter_mm = 16.8
+projectile_mass_g = 3.2
+hit_min_normal_speed_mps = 12.0
+damage_per_17mm_hit = 20
+collision_damage = 2
+armor_detect_interval_s = 0.05
+heat_per_17mm_shot = 10.0
+heat_check_hz = 10.0
+heat_permanent_lock_margin = 100.0
+overspeed_tier1_excess_mps = 5.0
+overspeed_tier2_excess_mps = 10.0
+overspeed_tier1_lock_s = 15.0
+overspeed_tier2_lock_s = 20.0
+power_check_hz = 10.0
+buffer_energy_j = 60.0
+power_cutoff_s = 5.0
+supercap_max_nominal_j = 2000.0
+supercap_max_measured_j = 2200.0
+heal_fraction_of_damage = 0.5
+infantry = SubResource("Resource_infantry")
+sentry = SubResource("Resource_sentry")
+sources = {
+"arena_size_mm": "Events 4.2, Fig. 4-3",
+"armor_detect_interval_s": "Events 3.3.1.1 (shortest Armor Module detection interval, 17 mm)",
+"battle_duration_s": "Events 4 and 5 introductions (two-minute Battle)",
+"buffer_energy_j": "Events 3.3.1.4 (Buffer Energy Limit Q)",
+"bumpy_bump_height_mm": "Events 3.2.5, Fig. 3-11",
+"bumpy_tile_size_mm": "Events 3.2.5",
+"bumpy_tile_thickness_mm": "Events 3.2.5",
+"bunker_a_ends_mm": "Events Fig. 4-3 (upper-left bunker; dimension dots read as the bunker's end points)",
+"bunker_b_ends_mm": "Events Fig. 4-3 (lower-right bunker; dimension dots read as the bunker's end points)",
+"bunker_size_mm": "Events Fig. 4-4",
+"collision_damage": "Events 3.3.1.1 Table 3-8",
+"countdown_s": "Events 9.6",
+"damage_per_17mm_hit": "Events 3.3.1.1 Table 3-8",
+"dimension_tolerance": "Events 4.2",
+"floor_friction": "ASSUMPTION: the floor surface is not specified",
+"heal_fraction_of_damage": "Events 4.3.2 (Sentry Tournament: 5.1.1)",
+"heat_check_hz": "Events 3.3.1.3 (cooling applied at 10 Hz, cooling rate / 10 per cycle)",
+"heat_per_17mm_shot": "Events 3.3.1.3",
+"heat_permanent_lock_margin": "Events 3.3.1.3 (Q2 = Q0 + 100 for a 17 mm launcher)",
+"hit_min_normal_speed_mps": "Events 3.3.1.1 Table 3-7 (normal component of the impact speed)",
+"limbo_central_bar_section_mm": "Events 3.2.6, Fig. 3-12",
+"limbo_central_clearance_mm": "Events 3.2.6 Table 3-5",
+"limbo_central_opening_mm": "Events 3.2.6 Table 3-5",
+"limbo_side_bar_section_mm": "Events 3.2.6, Fig. 3-13",
+"limbo_side_clearance_mm": "Events 3.2.6 Table 3-5",
+"limbo_side_opening_mm": "Events 3.2.6 Table 3-5",
+"overspeed_tier1_excess_mps": "Events 3.3.1.2 Table 3-9",
+"overspeed_tier1_lock_s": "Events 3.3.1.2 Table 3-9",
+"overspeed_tier2_excess_mps": "Events 3.3.1.2 Table 3-9",
+"overspeed_tier2_lock_s": "Events 3.3.1.2 Table 3-9 (above tier 2: locked for the rest of the game)",
+"power_check_hz": "Events 3.3.1.4",
+"power_cutoff_s": "Events 3.3.1.4",
+"projectile_diameter_mm": "Events 3.2.7.1 Table 3-6",
+"projectile_mass_g": "Events 3.2.7.1 Table 3-6",
+"start_zone_size_mm": "Events Fig. 4-2 and 4-3",
+"supercap_max_measured_j": "Specs 2.1.1.1 S6",
+"supercap_max_nominal_j": "Specs 2.1.1.1 S6",
+"wall_friction": "ASSUMPTION: wall and bunker surfaces are not specified",
+"wall_height_mm": "ASSUMPTION: not given for the 1v1 Battlefield",
+"wall_thickness_mm": "ASSUMPTION: drawn in Fig. 4-3 but not dimensioned",
+"win_order": "Events 4.4 (Sentry Tournament: 5.3)"
+}

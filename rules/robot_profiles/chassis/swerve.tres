@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ChassisProfile" format=3]
+
+[ext_resource type="Script" path="res://src/robot/chassis_profile.gd" id="1_chassis"]
+
+[resource]
+script = ExtResource("1_chassis")
+display_name = "Swerve"
+kind = 2
+notes = "Full grip in every direction and the strongest pusher, but the wheel modules take about 0.1 s to turn to a new direction."
+max_speed_forward = 3.4
+max_speed_lateral = 3.4
+max_yaw_rate = 6.0
+spin_yaw_rate = 8.0
+grip_forward = 0.9
+grip_lateral = 0.9
+grip_yaw = 0.7
+passive_lateral_grip = 0.8
+rolling_resistance = 0.02
+velocity_gain = 10.0
+yaw_rate_gain = 25.0
+module_steer_rate = 12.0
+efficiency = 0.85
+lateral_power_factor = 1.0
+yaw_power_factor = 1.1
+copper_loss = 0.003
+idle_power = 14.0
+wheel_radius = 0.06
+wheel_inset = 0.2

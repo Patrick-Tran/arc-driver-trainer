@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/robot/robot.gd" id="1_robot"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_bumper"]
+friction = 0.2
+bounce = 0.05
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chassis"]
+size = Vector3(0.56, 0.15, 0.56)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_turret"]
+height = 0.32
+radius = 0.13
+
+[sub_resource type="StandardMaterial3D" id="Mat_chassis"]
+albedo_color = Color(0.16, 0.17, 0.19, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_deck"]
+albedo_color = Color(0.3, 0.31, 0.33, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_gimbal"]
+albedo_color = Color(0.23, 0.24, 0.26, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark"]
+albedo_color = Color(0.06, 0.06, 0.07, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+material = SubResource("Mat_chassis")
+size = Vector3(0.56, 0.12, 0.56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_deck"]
+material = SubResource("Mat_deck")
+size = Vector3(0.44, 0.02, 0.44)
+
+[sub_resource type="BoxMesh" id="BoxMesh_strip"]
+size = Vector3(0.012, 0.025, 0.4)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_yaw"]
+material = SubResource("Mat_gimbal")
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.06
+
+[sub_resource type="BoxMesh" id="BoxMesh_column"]
+material = SubResource("Mat_gimbal")
+size = Vector3(0.08, 0.16, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_head"]
+material = SubResource("Mat_gimbal")
+size = Vector3(0.16, 0.1, 0.2)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_barrel"]
+material = SubResource("Mat_dark")
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.2
+
+[sub_resource type="BoxMesh" id="BoxMesh_camera"]
+material = SubResource("Mat_dark")
+size = Vector3(0.05, 0.04, 0.06)
+
+[node name="Robot" type="RigidBody3D"]
+collision_layer = 2
+collision_mask = 3
+physics_material_override = SubResource("PhysicsMaterial_bumper")
+can_sleep = false
+script = ExtResource("1_robot")
+
+[node name="ChassisShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
+shape = SubResource("BoxShape3D_chassis")
+
+[node name="TurretShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+shape = SubResource("CylinderShape3D_turret")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Base" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
+mesh = SubResource("BoxMesh_base")
+
+[node name="Deck" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.195, 0)
+mesh = SubResource("BoxMesh_deck")
+
+[node name="LightStrips" type="Node3D" parent="Visual"]
+
+[node name="Left" type="MeshInstance3D" parent="Visual/LightStrips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.283, 0.15, 0)
+mesh = SubResource("BoxMesh_strip")
+
+[node name="Right" type="MeshInstance3D" parent="Visual/LightStrips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.283, 0.15, 0)
+mesh = SubResource("BoxMesh_strip")
+
+[node name="Wheels" type="Node3D" parent="Visual"]
+
+[node name="GimbalYaw" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+
+[node name="YawMotor" type="MeshInstance3D" parent="GimbalYaw"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("CylinderMesh_yaw")
+
+[node name="Column" type="MeshInstance3D" parent="GimbalYaw"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+mesh = SubResource("BoxMesh_column")
+
+[node name="GimbalPitch" type="Node3D" parent="GimbalYaw"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+
+[node name="Head" type="MeshInstance3D" parent="GimbalYaw/GimbalPitch"]
+mesh = SubResource("BoxMesh_head")
+
+[node name="Barrel" type="MeshInstance3D" parent="GimbalYaw/GimbalPitch"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.18)
+mesh = SubResource("CylinderMesh_barrel")
+
+[node name="CameraBox" type="MeshInstance3D" parent="GimbalYaw/GimbalPitch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.075)
+mesh = SubResource("BoxMesh_camera")
+
+[node name="FpvMount" type="Node3D" parent="GimbalYaw/GimbalPitch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, -0.11)
+
+[node name="Muzzle" type="Marker3D" parent="GimbalYaw/GimbalPitch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.28)
