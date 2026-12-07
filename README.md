@@ -40,19 +40,27 @@ Use the `_console.exe` build so output reaches the terminal. You can set `$env:G
 instead of passing `-Godot`. To run some tests only:
 `Godot_console.exe --headless --path . --fixed-fps 120 -s res://tests/run_tests.gd -- test_power`.
 
-## Controls (M1)
+## Controls (from docs/design.md)
 
 | Action | Keyboard / mouse | DualSense |
 |---|---|---|
 | Drive | W A S D | Left stick |
 | Aim (gimbal) | Mouse | Right stick |
-| Spin chassis (hold) | Space | L2 |
-| Supercap boost (hold) | Shift | L3 |
+| Spin chassis (hold) | Shift | L2 |
+| Supercap boost (hold) | Space | L3 |
 | Fire (M2) | Left mouse | R2 |
-| Previous / next camera | Q / E | L1 / R1 |
+| Next camera (previous on pad) | Tab | R1 (L1) |
 | Cycle drive mode | G | D-pad up |
 | Reset robot to start zone | R | Create |
 | Pause menu | Esc | Options (Circle closes it) |
+
+Stick dead zone (default 0.1) and rumble strength are in the pause menu, under
+CONTROLLER. **Controller test** there opens the input lab
+([scenes/input_lab.tscn](scenes/input_lab.tscn)): it draws each stick's raw position
+next to what the game uses, lights up each button action, and drives a test box.
+
+InputRouter turns the bindings into Godot Input Map actions per player
+(`p1_move_left`, `p1_fire`, ...), so Godot handles the dead zone and device reading.
 
 **Drive modes:**
 
@@ -64,7 +72,8 @@ instead of passing `-Godot`. To run some tests only:
 
 Settings and bindings are saved as plain text in
 `%APPDATA%\ARC Driver Trainer\settings.cfg`. Bindings use readable names such as
-`fire=["mouse:1", "joy_axis:trigger_right"]`. The in-game rebinding screen comes in M6;
+`fire=["mouse:1", "joy_axis:trigger_right"]`; stick directions carry a sign, such as
+`"joy_axis:left_y-"` for left stick up. The in-game rebinding screen comes in M6;
 until then you can edit the file directly.
 
 ## Rules
@@ -139,9 +148,9 @@ src/core/     Settings and InputRouter (autoloads), Binding, StickCurves
 src/robot/    ArcRobot (body + suspension), DriveModel, PowerSystem, GimbalModel, controllers
 src/arena/    ArenaBuilder (1v1 Battlefield from rules.tres)
 src/camera/   CameraRig (first person, third person, top-down)
-src/game/     free_drive.gd (M1 session)
-src/ui/       DriveHud, PauseMenu, Meter, UiTheme
-scenes/       free_drive.tscn (main), robot/robot.tscn
+src/game/     free_drive.gd (M1 session), input_lab.gd (Week 3 controller test)
+src/ui/       DriveHud, PauseMenu, Meter, StickView, UiTheme
+scenes/       free_drive.tscn (main), input_lab.tscn, robot/robot.tscn
 shaders/      floor_grid.gdshader
 tests/        run_tests.gd + test_*.gd (headless)
 tools/        check.ps1

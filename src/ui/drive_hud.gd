@@ -117,7 +117,10 @@ func _process(_dt: float) -> void:
 func _hint_line(joypad: bool) -> String:
 	var move := "Left stick" if joypad else "WASD"
 	var aim := "Right stick" if joypad else "Mouse"
-	var cams := "%s/%s" % [Settings.hint_for("camera_prev", joypad), Settings.hint_for("camera_next", joypad)]
+	var cams := Settings.hint_for("camera_next", joypad)
+	var prev := Settings.hint_for("camera_prev", joypad)
+	if prev != "-":
+		cams = "%s/%s" % [prev, cams]
 	return "%s drive   ·   %s aim   ·   %s spin   ·   %s boost   ·   %s camera   ·   %s drive mode   ·   %s reset   ·   %s menu" % [
 		move, aim, Settings.hint_for("spin", joypad), Settings.hint_for("boost", joypad), cams,
 		Settings.hint_for("toggle_drive_mode", joypad), Settings.hint_for("reset_robot", joypad),

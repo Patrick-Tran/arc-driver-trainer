@@ -4,12 +4,16 @@ extends Node3D
 
 const ROBOT_SCENE := preload("res://scenes/robot/robot.tscn")
 const INFANTRY := preload("res://rules/robot_profiles/infantry.tres")
+const INPUT_LAB := "res://scenes/input_lab.tscn"
+## Controller buzz when the referee cuts chassis power: weak motor, strong motor, seconds.
+const CUTOFF_RUMBLE := Vector3(0.6, 1.0, 0.6)
 
 var rules: RulesConfig
 var robot: ArcRobot
 var rig: CameraRig
 var hud: DriveHud
 var pause_menu: PauseMenu
+var _cutoffs_seen := 0
 
 
 func _ready() -> void:
@@ -29,6 +33,7 @@ func _ready() -> void:
 	pause_menu.reset_requested.connect(_on_reset_requested)
 	pause_menu.quit_requested.connect(_on_quit_requested)
 	pause_menu.robot_settings_changed.connect(_apply_robot_settings)
+	pause_menu.input_lab_requested.connect(_open_input_lab)
 	InputRouter.action_just_pressed.connect(_on_action)
 	_set_paused(false)
 
@@ -73,6 +78,18 @@ func _on_action(_slot: int, action: String) -> void:
 			Settings.drive_mode = ArcRobot.DRIVE_MODE_KEYS[next]
 			Settings.save_settings()
 			robot.drive_mode = next
+
+
+func _process(_dt: float) -> void:
+	# Power cut-off (Events 3.3.1.4): let the driver feel it, not just see it.
+	if robot.power.cutoff_count > _cutoffs_seen:
+		InputRouter.rumble(0, CUTOFF_RUMBLE.x, CUTOFF_RUMBLE.y, CUTOFF_RUMBLE.z)
+	_cutoffs_seen = robot.power.cutoff_count
+
+
+func _open_input_lab() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(INPUT_LAB)
 
 
 func _on_reset_requested() -> void:

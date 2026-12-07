@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## Pause menu (Esc / Options): chassis, drive mode, power options and aiming.
+## Pause menu (Esc / Options): chassis, drive mode, power options, aiming and controller.
 ## Works with mouse, keyboard and controller (D-pad / stick to move, Cross to select,
 ## Circle to close). Changes are saved to user://settings.cfg straight away.
 
@@ -9,6 +9,8 @@ signal reset_requested
 signal quit_requested
 ## Chassis, drive mode or power options changed; the session applies them to the robot.
 signal robot_settings_changed
+## "Controller test" pressed: open the input lab.
+signal input_lab_requested
 
 const CHASSIS_LABELS: PackedStringArray = ["Mecanum", "Omni / X-drive", "Swerve", "Tank"]
 const DRIVE_MODE_LABELS: PackedStringArray = [
@@ -22,8 +24,9 @@ var _drive: OptionButton
 var _limiter: CheckButton
 var _supercap: OptionButton
 var _sens: HSlider
-var _sens_value: Label
 var _invert: CheckButton
+var _deadzone: HSlider
+var _rumble: HSlider
 var _loading := false
 
 
@@ -89,20 +92,17 @@ func _build() -> void:
 	_supercap.item_selected.connect(_on_supercap_selected)
 
 	_section(box, "AIM")
-	var row := _row(box, "Mouse (deg / count)")
-	_sens = HSlider.new()
-	_sens.min_value = 0.005
-	_sens.max_value = 0.2
-	_sens.step = 0.001
-	_sens.custom_minimum_size = Vector2(170, 0)
+	_sens = _slider(box, "Mouse (deg / count)", 0.005, 0.2, 0.001, "%.3f")
 	_sens.value_changed.connect(_on_sens_changed)
-	row.add_child(_sens)
-	_sens_value = Label.new()
-	_sens_value.custom_minimum_size = Vector2(56, 0)
-	_sens_value.add_theme_font_override("font", UiTheme.mono_font())
-	row.add_child(_sens_value)
 	_invert = _check(box, "Invert pitch")
 	_invert.toggled.connect(_on_invert_toggled)
+
+	_section(box, "CONTROLLER")
+	_deadzone = _slider(box, "Stick dead zone", 0.0, 0.3, 0.01, "%.2f")
+	_deadzone.value_changed.connect(_on_deadzone_changed)
+	_rumble = _slider(box, "Rumble", 0.0, 1.0, 0.05, "%.2f")
+	_rumble.value_changed.connect(_on_rumble_changed)
+	_button(box, "Controller test", func() -> void: input_lab_requested.emit())
 
 	box.add_child(HSeparator.new())
 	_button(box, "Reset robot to start zone", _on_reset)
@@ -117,8 +117,9 @@ func _load_values() -> void:
 	var cap_index := SUPERCAP_OPTIONS.find(Settings.supercap_j)
 	_supercap.select(cap_index if cap_index >= 0 else 0)
 	_sens.value = Settings.mouse_deg_per_count
-	_sens_value.text = "%.3f" % Settings.mouse_deg_per_count
 	_invert.button_pressed = Settings.invert_pitch
+	_deadzone.value = Settings.stick_inner_deadzone
+	_rumble.value = Settings.rumble_strength
 	_loading = false
 
 
@@ -163,11 +164,26 @@ func _on_supercap_selected(index: int) -> void:
 
 
 func _on_sens_changed(v: float) -> void:
-	_sens_value.text = "%.3f" % v
 	if _loading:
 		return
 	Settings.mouse_deg_per_count = v
 	_commit(false)
+
+
+func _on_deadzone_changed(v: float) -> void:
+	if _loading:
+		return
+	Settings.stick_inner_deadzone = v
+	_commit(false)
+
+
+func _on_rumble_changed(v: float) -> void:
+	if _loading:
+		return
+	Settings.rumble_strength = v
+	_commit(false)
+	# A short buzz so the player feels the new strength.
+	InputRouter.rumble(0, 0.5, 0.5, 0.15)
 
 
 func _on_invert_toggled(on: bool) -> void:
@@ -201,6 +217,24 @@ func _option(parent: Control, text: String, items: PackedStringArray) -> OptionB
 	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_row(parent, text).add_child(o)
 	return o
+
+
+## A labelled slider with its value shown next to it.
+func _slider(parent: Control, text: String, min_v: float, max_v: float, step: float, fmt: String) -> HSlider:
+	var row := _row(parent, text)
+	var slider := HSlider.new()
+	slider.min_value = min_v
+	slider.max_value = max_v
+	slider.step = step
+	slider.custom_minimum_size = Vector2(170, 0)
+	row.add_child(slider)
+	var value := Label.new()
+	value.custom_minimum_size = Vector2(56, 0)
+	value.add_theme_font_override("font", UiTheme.mono_font())
+	value.text = fmt % min_v
+	row.add_child(value)
+	slider.value_changed.connect(func(v: float) -> void: value.text = fmt % v)
+	return slider
 
 
 func _check(parent: Control, text: String) -> CheckButton:

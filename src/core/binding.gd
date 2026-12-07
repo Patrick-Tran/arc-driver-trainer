@@ -2,6 +2,9 @@ class_name Binding
 extends RefCounted
 ## One control binding written as readable text, as stored in user://settings.cfg:
 ##   "key:W"  "key:Space"  "mouse:1"  "joy_button:right_shoulder"  "joy_axis:trigger_right"
+##   "joy_axis:left_y-"  (a stick direction: "-" = left/up, "+" = right/down, default "+")
+## InputRouter turns each binding into an InputEvent (to_event) and adds it to a Godot
+## Input Map action, so Godot does the device reading.
 ## Keys use physical positions (WASD stays put on other keyboard layouts).
 ## Joypad names follow Godot's SDL layout; PS_LABELS gives the PlayStation names.
 
@@ -36,8 +39,10 @@ var kind := Kind.NONE
 var code := 0
 ## The original text, e.g. "joy_button:start".
 var text := ""
-## The part after the colon, e.g. "start".
+## The part after the colon without any +/- sign, e.g. "start" or "left_y".
 var value := ""
+## Joystick axes only: +1 or -1, the direction of the axis that counts.
+var axis_sign := 1.0
 
 
 static func parse(desc: String) -> Binding:
@@ -63,6 +68,9 @@ static func parse(desc: String) -> Binding:
 				b.kind = Kind.JOY_BUTTON
 				b.code = JOY_BUTTONS[b.value]
 		"joy_axis":
+			if b.value.ends_with("-") or b.value.ends_with("+"):
+				b.axis_sign = -1.0 if b.value.ends_with("-") else 1.0
+				b.value = b.value.left(-1)
 			if JOY_AXES.has(b.value):
 				b.kind = Kind.JOY_AXIS
 				b.code = JOY_AXES[b.value]
@@ -77,23 +85,32 @@ func is_joypad() -> bool:
 	return kind == Kind.JOY_BUTTON or kind == Kind.JOY_AXIS
 
 
-## 0-1. Axes count only past `threshold` (for triggers used as buttons).
-func strength(joys: Array[int], allow_keyboard_mouse: bool, threshold: float) -> float:
+## The Input Map event for this binding. `device` is a joypad id, or -1 for any device.
+## Keyboard and mouse events always use -1 (Godot gives them no separate ids).
+func to_event(device: int) -> InputEvent:
 	match kind:
 		Kind.KEY:
-			return 1.0 if allow_keyboard_mouse and Input.is_physical_key_pressed(code) else 0.0
+			var k := InputEventKey.new()
+			k.physical_keycode = code as Key
+			k.device = -1
+			return k
 		Kind.MOUSE:
-			return 1.0 if allow_keyboard_mouse and Input.is_mouse_button_pressed(code) else 0.0
+			var m := InputEventMouseButton.new()
+			m.button_index = code as MouseButton
+			m.device = -1
+			return m
 		Kind.JOY_BUTTON:
-			for j in joys:
-				if Input.is_joy_button_pressed(j, code):
-					return 1.0
+			var jb := InputEventJoypadButton.new()
+			jb.button_index = code as JoyButton
+			jb.device = device
+			return jb
 		Kind.JOY_AXIS:
-			var best := 0.0
-			for j in joys:
-				best = maxf(best, Input.get_joy_axis(j, code))
-			return best if best >= threshold else 0.0
-	return 0.0
+			var ja := InputEventJoypadMotion.new()
+			ja.axis = code as JoyAxis
+			ja.axis_value = axis_sign
+			ja.device = device
+			return ja
+	return null
 
 
 ## Short name for HUD hints ("Space", "R2", "Left mouse").
